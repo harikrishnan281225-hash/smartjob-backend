@@ -29,15 +29,17 @@ public class MessageController {
     // UPDATED: Added better error handling to see exactly what string fails
     private User getCurrentUser(String identifier) {
         logger.info("Attempting lookup for identifier: '{}'", identifier);
-        return userRepository.findByUsername(identifier)
-                .or(() -> userRepository.findByEmail(identifier))
+        String cleanId = identifier.trim();
+        return userRepository.findByUsernameIgnoreCase(cleanId)
+                .or(() -> userRepository.findByEmailIgnoreCase(cleanId))
+                .or(() -> userRepository.findByUsername(cleanId))
+                .or(() -> userRepository.findByEmail(cleanId))
                 .orElseThrow(() -> {
                     logger.error("CRITICAL: User NOT FOUND in DB for identifier: '{}'", identifier);
                     return new RuntimeException("User lookup failed for: " + identifier);
                 });
     }
-
-    @PreAuthorize("hasAnyAuthority('ROLE_USER', 'ROLE_ADMIN')")
+    @PreAuthorize("isAuthenticated()")
     @GetMapping("/inbox")
     public ResponseEntity<?> getMyMessages(Principal principal) {
         if (principal == null) {
@@ -72,7 +74,7 @@ public class MessageController {
     // ... (rest of your methods remain same)
 
     @PutMapping("/mark-as-read/{id}")
-    @PreAuthorize("hasAnyAuthority('ROLE_ADMIN', 'ROLE_USER')")
+    @PreAuthorize("isAuthenticated()")
     public ResponseEntity<String> markAsRead(@PathVariable Long id) {
         return messageRepository.findById(id)
                 .map(message -> {
