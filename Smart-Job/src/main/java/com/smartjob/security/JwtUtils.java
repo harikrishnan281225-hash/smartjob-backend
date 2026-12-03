@@ -12,13 +12,15 @@ import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
+import org.springframework.beans.factory.annotation.Value;
 
 @Component
 public class JwtUtils {
 
     // Ensure this string is Base64 encoded AND at least 32 bytes (44 characters) long
     // If it's too short, the library will reject it for HS256
-    public static final String SECRET = "Y29yZS1zZWNyZXQtc2hvdWxkLWJlLWF0LWxlYXN0LXRoaXJ0eS10d28tYnl0ZXMtbG9uZy1zby1oZWxsbw==";
+    @Value("${jwt.secret}")
+    private String SECRET;
 
     private Key getSignKey() {
         byte[] keyBytes = Decoders.BASE64.decode(SECRET);
